@@ -1,18 +1,25 @@
-import { useEffect, useState } from 'react';
-import { ArrowDown, Flame, MapPin, Menu, ShoppingBag, X } from 'lucide-react';
-import { ScrollExplodedBurger } from './components/ScrollExplodedBurger';
+import { useEffect, useRef, useState } from 'react';
+import { Flame, MapPin, Menu, ShoppingBag, X } from 'lucide-react';
+import { HeroAndAnatomy } from './components/HeroAndAnatomy';
 import { MenuShowcase } from './components/MenuShowcase';
 import { ProductAtelier360 } from './components/ProductAtelier360';
 import { ReservationModal } from './components/ReservationModal';
 import { OrderDrawer, type OrderItem } from './components/OrderDrawer';
+import { BurgerCustomizerModal } from './components/BurgerCustomizerModal';
+import type { BurgerProduct } from './data/menu';
 
 export function App() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedBurgerId, setSelectedBurgerId] = useState('ember-classic');
+  const [customizerBurger, setCustomizerBurger] = useState<BurgerProduct | null>(null);
   const [reservationOpen, setReservationOpen] = useState(false);
   const [orderOpen, setOrderOpen] = useState(false);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
+
+  const menuSlotRef = useRef<HTMLDivElement | null>(null);
+  const atelierSlotRef = useRef<HTMLDivElement | null>(null);
+  const atelierCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -21,7 +28,12 @@ export function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleAddToOrder = (item: { id: string; name: string; price: number }) => {
+  const handleAddToOrder = (item: {
+    id: string;
+    name: string;
+    price: number;
+    customizationSummary?: string;
+  }) => {
     setOrderItems((prev) => {
       const existing = prev.find((p) => p.id === item.id);
       if (existing) {
@@ -48,7 +60,6 @@ export function App() {
         <div className="container header-inner">
           <a href="#hero" className="brand-mark">
             <span className="brand-mark-title">Ember &amp; Bun</span>
-            <span className="brand-mark-loc">SoHo · NYC</span>
           </a>
 
           <nav className="desktop-nav" aria-label="Primary navigation">
@@ -143,65 +154,32 @@ export function App() {
       </header>
 
       <main>
-        {/* 1. Hero / Brand Statement */}
-        <section id="hero" className="hero-section">
-          <div className="hero-bg-media" aria-hidden="true">
-            <img
-              src="/images/hero-burger.jpg"
-              alt=""
-              className="hero-bg-img"
-            />
-            <div className="hero-scrim" />
-          </div>
+        {/* 1–4. Unified Burger Scroll Journey across Hero, 8-Layer Anatomy, Menu Showcase, and 360° Atelier */}
+        <HeroAndAnatomy
+          onOpenReservation={() => setReservationOpen(true)}
+          menuSlotRef={menuSlotRef}
+          atelierSlotRef={atelierSlotRef}
+          atelierCanvasRef={atelierCanvasRef}
+          selectedBurgerId={selectedBurgerId}
+        >
+          {/* 3. Signature Burgers / Menu Showcase */}
+          <MenuShowcase
+            selectedId={selectedBurgerId}
+            onSelectBurger={setSelectedBurgerId}
+            onAddToOrder={handleAddToOrder}
+            onCustomizeBurger={setCustomizerBurger}
+            menuSlotRef={menuSlotRef}
+            onInspect360={() => {
+              document.getElementById('atelier')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
 
-          <div className="container hero-content">
-            <span className="eyebrow">45-Day Dry-Aged Wagyu · White Oak Hearth</span>
-            <h1 className="display-title hero-title">
-              Fire, Fat &amp; <em>Architecture.</em>
-            </h1>
-            <p className="hero-lead">
-              Single-ranch Wagyu ground coarse each afternoon, pressed over an 850°F
-              living oak hearth, and layered inside 24-hour fermented milk brioche.
-            </p>
-            <div className="hero-cta-row">
-              <a href="#anatomy" className="btn-primary">
-                Explore the Anatomy
-              </a>
-              <button
-                type="button"
-                className="btn-outline"
-                onClick={() => setReservationOpen(true)}
-              >
-                Reserve Hearth Counter
-              </button>
-            </div>
-          </div>
-
-          <div className="hero-meta-bar">
-            <div className="container hero-meta-inner">
-              <span>418 Crosby St · Tue–Sun 17:30–23:30</span>
-              <a href="#anatomy" className="scroll-cue">
-                Scroll to Deconstruct <ArrowDown size={14} />
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* 2. Scroll-Driven Exploded Burger Frame Animation */}
-        <ScrollExplodedBurger />
-
-        {/* 3. Signature Burgers / Menu Showcase */}
-        <MenuShowcase
-          selectedId={selectedBurgerId}
-          onSelectBurger={setSelectedBurgerId}
-          onAddToOrder={handleAddToOrder}
-          onInspect360={() => {
-            document.getElementById('atelier')?.scrollIntoView({ behavior: 'smooth' });
-          }}
-        />
-
-        {/* 4. Interactive 360° Burger Product Presentation */}
-        <ProductAtelier360 />
+          {/* 4. Interactive 360° Burger Product Presentation */}
+          <ProductAtelier360
+            atelierSlotRef={atelierSlotRef}
+            atelierCanvasRef={atelierCanvasRef}
+          />
+        </HeroAndAnatomy>
 
         {/* 5. Brand / Ingredients / Quality Story */}
         <section id="craft" className="section-pad">
@@ -365,6 +343,15 @@ export function App() {
         onUpdateQty={handleUpdateQty}
         onClear={() => setOrderItems([])}
       />
+
+      {customizerBurger && (
+        <BurgerCustomizerModal
+          key={customizerBurger.id}
+          burger={customizerBurger}
+          onClose={() => setCustomizerBurger(null)}
+          onAddCustomizedOrder={handleAddToOrder}
+        />
+      )}
     </>
   );
 }

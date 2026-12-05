@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { ArrowUpRight, Plus } from 'lucide-react';
 import { ACCOMPANIMENTS, type BurgerProduct, SIGNATURE_BURGERS } from '../data/menu';
 
@@ -5,20 +6,24 @@ interface MenuShowcaseProps {
   selectedId: string;
   onSelectBurger: (id: string) => void;
   onAddToOrder: (item: { id: string; name: string; price: number }) => void;
+  onCustomizeBurger: (burger: BurgerProduct) => void;
   onInspect360: () => void;
+  menuSlotRef?: RefObject<HTMLDivElement | null>;
 }
 
 export function MenuShowcase({
   selectedId,
   onSelectBurger,
   onAddToOrder,
+  onCustomizeBurger,
   onInspect360,
+  menuSlotRef,
 }: MenuShowcaseProps) {
   const active: BurgerProduct =
     SIGNATURE_BURGERS.find((b) => b.id === selectedId) || SIGNATURE_BURGERS[0];
 
   return (
-    <section id="menu" className="section-pad">
+    <section id="menu" className="section-pad menu-section">
       <div className="container">
         <div className="section-header-split">
           <div>
@@ -56,20 +61,20 @@ export function MenuShowcase({
         </div>
 
         <div className="showcase-stage" role="tabpanel" aria-label={active.name}>
-          <div className="showcase-image-frame">
-            <img
-              key={active.id}
-              src={active.image}
-              alt={`${active.name} — ${active.subtitle}`}
-              className="showcase-image"
-            />
+          <div
+            ref={menuSlotRef}
+            className="showcase-image-frame menu-burger-frame"
+            data-burger={active.id}
+            aria-label={`${active.name} — ${active.subtitle}`}
+          >
+            <div className="menu-slot-ring" aria-hidden="true" />
             <div className="showcase-specs-badge">
               <span>{active.provenance}</span>
               <span>{active.searTemp}</span>
             </div>
           </div>
 
-          <div>
+          <div className="showcase-details">
             <div className="showcase-meta-row">
               <h3 className="showcase-name">{active.name}</h3>
               <span className="showcase-price">${active.price}</span>
@@ -92,13 +97,7 @@ export function MenuShowcase({
               <button
                 type="button"
                 className="btn-primary"
-                onClick={() =>
-                  onAddToOrder({
-                    id: active.id,
-                    name: active.name,
-                    price: active.price,
-                  })
-                }
+                onClick={() => onCustomizeBurger(active)}
               >
                 <Plus size={15} /> Add to Order
               </button>

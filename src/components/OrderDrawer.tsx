@@ -6,6 +6,7 @@ export interface OrderItem {
   name: string;
   price: number;
   qty: number;
+  customizationSummary?: string;
 }
 
 interface OrderDrawerProps {
@@ -130,15 +131,28 @@ export function OrderDrawer({
                     borderBottom: '1px solid var(--hairline)',
                   }}
                 >
-                  <div>
+                  <div style={{ minWidth: 0 }}>
                     <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem' }}>
                       {item.name}
                     </div>
+                    {item.customizationSummary && (
+                      <div
+                        style={{
+                          fontSize: '0.78rem',
+                          color: 'var(--text-ash)',
+                          lineHeight: 1.45,
+                          marginBlock: '0.2rem 0.25rem',
+                        }}
+                      >
+                        {item.customizationSummary}
+                      </div>
+                    )}
                     <div
                       style={{
                         fontFamily: 'var(--font-mono)',
                         fontSize: '0.76rem',
                         color: 'var(--text-ash)',
+                        fontVariantNumeric: 'tabular-nums',
                       }}
                     >
                       ${item.price} each

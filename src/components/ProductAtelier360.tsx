@@ -1,11 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { MoveHorizontal, Pause, Play, RotateCcw } from 'lucide-react';
 import { TURNTABLE_PINS } from '../data/menu';
 import { getDrawableSize, useFrameSequence } from '../hooks/useFrameSequence';
 
 const TOTAL_TURNTABLE_FRAMES = 120;
 
-export function ProductAtelier360() {
+interface ProductAtelier360Props {
+  atelierSlotRef?: RefObject<HTMLDivElement | null>;
+  atelierCanvasRef?: RefObject<HTMLCanvasElement | null>;
+}
+
+export function ProductAtelier360({
+  atelierSlotRef,
+  atelierCanvasRef,
+}: ProductAtelier360Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hudAngleRef = useRef<HTMLSpanElement | null>(null);
   const sliderReadoutRef = useRef<HTMLSpanElement | null>(null);
@@ -171,6 +179,7 @@ export function ProductAtelier360() {
         <div className="atelier-grid">
           <div>
             <div
+              ref={atelierSlotRef}
               className="turntable-viewport"
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -179,7 +188,13 @@ export function ProductAtelier360() {
               role="region"
               aria-label="360 degree interactive burger viewer"
             >
-              <canvas ref={canvasRef} className="turntable-canvas" />
+              <canvas
+                ref={(el) => {
+                  canvasRef.current = el;
+                  if (atelierCanvasRef) atelierCanvasRef.current = el;
+                }}
+                className="turntable-canvas"
+              />
 
               <div className="turntable-hud">
                 <span className="hud-pill">
